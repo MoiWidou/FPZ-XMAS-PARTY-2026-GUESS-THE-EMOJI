@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10101c" />
+  <title>Christmas Emoji Challenge</title>
+  <style>
+    :root {
+      --bg: #10101c;
+      --panel: #202033;
+      --gold: #f8d477;
+      --muted: #c6c5d2;
+      --green: #25a56a;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--white);
+      font-family: Arial, Helvetica, sans-serif;
+      background: radial-gradient(circle at top, #29233b 0%, #151522 48%, #0c0c15 100%);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .app { width: min(1100px, 100%); text-align: center; }
+    header { margin-bottom: 22px; }
+    .eyebrow { color: var(--muted); letter-spacing: .22em; font-weight: 700; font-size: .82rem; }
+    h1 { color: var(--gold); font-size: clamp(2rem, 6vw, 4.4rem); margin: 10px 0 4px; }
+    .subtitle { color: #fff; font-size: clamp(.9rem, 2vw, 1.15rem); letter-spacing: .12em; }
+    .topline { display:flex; align-items:center; justify-content:space-between; gap:12px; margin: 0 auto 14px; max-width: 900px; }
+    .pill { background:#352d3c; border:1px solid #665638; color:var(--gold); border-radius:999px; padding:10px 16px; font-weight:800; }
+    .stage {
+      min-height: min(48vh, 430px); max-width: 900px; margin: 0 auto 20px;
+      background: linear-gradient(145deg, #292940, #1b1b2b);
+      border: 1px solid #45415a; border-radius: 28px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding: 30px 18px; box-shadow: 0 24px 70px #0007;
+    }
+    .emoji { font-size: clamp(5rem, 17vw, 12rem); line-height: 1.35; letter-spacing: .05em; word-break: break-word; }
+    .prompt { color:var(--gold); font-weight:900; font-size:clamp(1.2rem, 3vw, 2rem); margin-top: 12px; }
+    .hidden-title { font-size: clamp(3rem, 10vw, 7rem); letter-spacing: .2em; }
+    .hint { color:var(--muted); margin-top:12px; font-size:1rem; }
+    .answer { display:none; margin-top:22px; padding:14px 24px; border-radius:16px; background:#173b2b; color:#a8f0c5; font-size:clamp(1.1rem, 3vw, 1.8rem); font-weight:800; }
+    .answer.visible { display:block; }
+    .controls { max-width:900px; margin:auto; display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    button {
+      border:0; border-radius:14px; padding:17px 20px; cursor:pointer;
+      font-size:1rem; font-weight:900; letter-spacing:.04em; transition:transform .12s, opacity .12s;
+    }
+    button:active { transform:scale(.98); }
+    button:disabled { opacity:.35; cursor:not-allowed; }
+    .primary { grid-column:1/-1; background:linear-gradient(135deg,#28b978,#168653); color:white; font-size:1.25rem; padding:21px; }
+    .secondary { background:#343449; color:white; border:1px solid #55556d; }
+    .gold { background:linear-gradient(135deg,#f8d477,#d6a83f); color:#282015; }
+    .reset { grid-column:1/-1; background:transparent; color:#c6c5d2; border:1px solid #48485b; }
+    .rules { max-width:900px; margin:22px auto 0; text-align:left; background:#171725cc; border:1px solid #39394d; border-radius:18px; padding:18px 22px; color:#e8e7ee; }
+    .rules h2 { margin:0 0 10px; color:var(--gold); font-size:1.1rem; }
+    .rules ol { margin:0; padding-left:22px; line-height:1.65; }
+    .footer { margin-top:16px; color:#aaa8b8; font-size:.85rem; }
+    @media (max-width:600px) {
+      body { padding:14px; }
+      .topline { font-size:.8rem; }
+      .stage { min-height:38vh; border-radius:20px; }
+      button { padding:15px 10px; font-size:.88rem; }
+      .controls { gap:8px; }
+      .rules { padding:16px; }
+    }
+    @media (min-width:900px) {
+      body.projector .rules { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="eyebrow">🎄 THE CHRISTMAS PARTY GAME 🎄</div>
+      <h1>EMOJI CHALLENGE</h1>
+      <div class="subtitle">TWO TEAMS • ONE WINNER • BIG CHRISTMAS ENERGY!</div>
+    </header>
+
+    <div class="topline">
+      <span class="pill" id="roundCounter">ROUND 1 / 10</span>
+    </div>
+
+    <section class="stage" aria-live="polite">
+      <div class="emoji hidden-title" id="emojiDisplay">❓❓❓</div>
+      <div class="prompt" id="prompt">READY, PLAYERS?</div>
+      <div class="hint" id="hint">Host: press SHOW EMOJI when both teams are ready.</div>
+      <div class="answer" id="answer"></div>
+    </section>
+
+    <section class="controls" aria-label="Game controls">
+      <button class="primary" id="showBtn">👀 SHOW EMOJI</button>
+      <button class="secondary" id="prevBtn" disabled>⬅ PREVIOUS</button>
+      <button class="gold" id="nextBtn">NEXT ROUND ➡</button>
+      <button class="secondary" id="answerBtn" disabled>💡 REVEAL ANSWER</button>
+      <button class="reset" id="resetBtn">↻ RESET GAME</button>
+    </section>
+
+    <section class="rules">
+      <h2>📣 HOW TO PLAY</h2>
+      <ol>
+        <li>There are two competing teams. One player from each team plays each turn.</li>
+        <li>When the emoji puzzle appears, both players race to their station and flip their cup.</li>
+        <li>A player may guess only after successfully flipping the cup.</li>
+        <li>One successful flip allows one guess. If the guess is wrong, flip again before guessing again.</li>
+        <li>The first team to guess the correct answer wins the round!</li>
+      </ol>
+      <p><strong>🏆 The winning team receives a prize from Sir JP!</strong></p>
+    </section>
+    <div class="footer">Tip: Press SPACE to reveal the emoji, ← / → to change rounds, and A to reveal the answer.</div>
+  </main>
+
+  <script>
+    // Edit these puzzles to customize your game.
+    const rounds = [
+      { emoji: "🔥🧱", answer: "Firewall" },
+      { emoji: "🧠⛈️", answer: "Brainstorm" },
+      { emoji: "💵❌", answer: "Cashless" },
+      { emoji: "💸🔙", answer: "Chargeback" },
+      { emoji: "📱👝", answer: "E-wallet" },
+      { emoji: "🐟📩", answer: "Phishing" },
+      { emoji: "🏜️📦", answer: "Sandbox" },
+      { emoji: "🔛🏄", answer: "Onboarding" },
+      { emoji: "☁️💻", answer: "Cloud computing" },
+      { emoji: "💻𝐅𝐑𝐎𝐌🏠", answer: "Work from Home" }
+    ];
+
+    let currentRound = 0;
+    let isShown = false;
+    let isAnswerShown = false;
+
+    const emojiDisplay = document.getElementById("emojiDisplay");
+    const prompt = document.getElementById("prompt");
+    const hint = document.getElementById("hint");
+    const answer = document.getElementById("answer");
+    const roundCounter = document.getElementById("roundCounter");
+    const showBtn = document.getElementById("showBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const answerBtn = document.getElementById("answerBtn");
+
+    function render() {
+      const round = rounds[currentRound];
+      roundCounter.textContent = `ROUND ${currentRound + 1} / ${rounds.length}`;
+      emojiDisplay.textContent = isShown ? round.emoji : "❓❓❓";
+      emojiDisplay.classList.toggle("hidden-title", !isShown);
+      prompt.textContent = isShown ? "WHAT'S THE ANSWER?" : "READY, PLAYERS?";
+      hint.textContent = isShown ? "Flip your cup successfully to earn ONE guess!" : "Host: press SHOW EMOJI when both teams are ready.";
+      answer.textContent = `✅ ${round.answer}`;
+      answer.classList.toggle("visible", isAnswerShown);
+      showBtn.disabled = isShown;
+      showBtn.textContent = isShown ? "✅ EMOJI SHOWN" : "👀 SHOW EMOJI";
+      answerBtn.disabled = !isShown;
+      answerBtn.textContent = isAnswerShown ? "🙈 HIDE ANSWER" : "💡 REVEAL ANSWER";
+      prevBtn.disabled = currentRound === 0;
+      nextBtn.disabled = currentRound === rounds.length - 1;
+      nextBtn.textContent = currentRound === rounds.length - 1 ? "🏁 FINAL ROUND" : "NEXT ROUND ➡";
+    }
+
+    function changeRound(direction) {
+      currentRound = Math.max(0, Math.min(rounds.length - 1, currentRound + direction));
+      isShown = false;
+      isAnswerShown = false;
+      render();
+    }
+
+    showBtn.addEventListener("click", () => { isShown = true; isAnswerShown = false; render(); });
+    prevBtn.addEventListener("click", () => changeRound(-1));
+    nextBtn.addEventListener("click", () => changeRound(1));
+    answerBtn.addEventListener("click", () => { isAnswerShown = !isAnswerShown; render(); });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      currentRound = 0; isShown = false; isAnswerShown = false; render();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.code === "Space") { event.preventDefault(); if (!isShown) { isShown = true; isAnswerShown = false; render(); } }
+      if (event.key === "ArrowRight") changeRound(1);
+      if (event.key === "ArrowLeft") changeRound(-1);
+      if (event.key.toLowerCase() === "a" && isShown) { isAnswerShown = !isAnswerShown; render(); }
+    });
+
+    // Add ?projector to the URL to hide the instructions for a cleaner big-screen view.
+    if (new URLSearchParams(window.location.search).has("projector")) document.body.classList.add("projector");
+    render();
+  </script>
+</body>
+</html>
